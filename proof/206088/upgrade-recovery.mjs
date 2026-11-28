@@ -65,12 +65,31 @@ const closeServer = (server) => new Promise((done) => server.close(done));
 
 function launchGateway(build, env) {
   const child = spawn(process.execPath, [join(build, 'openclaw.mjs'), 'gateway', 'run', '--bind', 'loopback'], {
-    cwd: build, env, stdio: 'ignore', detached: true,
+    cwd: build, env, stdio: ['ignore', 'ignore', 'pipe'], detached: true,
   });
-  let closed = false;
-  child.on('error', () => {});
-  const exit = new Promise((done) => child.once('close', () => { closed = true; done(); }));
-  return { live: () => !closed, async close() {
+  let closed = false, spawnCode = null, tail = '', failure = 'gateway-exited-before-ready';
+  child.stderr?.setEncoding('utf8').on('data', (chunk) => { tail = (tail + chunk).slice(-8192); });
+  child.once('error', (error) => {
+    // Keep only a known OS error code; error.message can contain paths or arguments.
+    const allowed = ['ENOENT', 'ENOTDIR', 'EACCES', 'EPERM', 'ENOEXEC', 'E2BIG', 'EAGAIN', 'ENOMEM', 'EMFILE', 'ENFILE'];
+    spawnCode = allowed.includes(error.code) ? error.code : 'other';
+  });
+  const exit = new Promise((done) => child.once('close', (code, signal) => {
+    closed = true;
+    const hints = [
+      ['config', /invalid config|config invalid|config validation failed|unrecognized key/i],
+      ['module', /ERR_MODULE_NOT_FOUND|MODULE_NOT_FOUND|cannot find (?:package|module)|ERR_DLOPEN_FAILED/i],
+      ['runtime', /openclaw requires Node|node:sqlite|WAL-reset-safe/i],
+      ['bind', /EADDRINUSE|address already in use|refusing to bind/i],
+      ['permission', /EACCES|EPERM|permission denied/i],
+      ['startup-guard', /gateway start blocked|gateway already running|lock timeout/i],
+    ];
+    const hint = spawnCode !== null ? 'spawn' : (hints.find(([, pattern]) => pattern.test(tail))?.[0] ?? 'unclassified');
+    failure += ':' + (spawnCode ?? signal ?? code ?? 'unknown') + ':' + hint;
+    tail = ''; // No stderr, paths or config values go into proof output.
+    done();
+  }));
+  return { live: () => !closed, startupFailure: () => failure, async close() {
     if (!closed && child.pid) {
       try { process.kill(-child.pid, 'SIGTERM'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
       await Promise.race([exit, sleep(8000, undefined, { ref: false })]);
@@ -270,7 +289,7 @@ async function run(pr, stable, scratch) {
       }), { mode: 0o600 });
       gateway = launchGateway(build, env);
       await until(async () => {
-        check(gateway.live(), 'gateway-exited-before-ready');
+        check(gateway.live(), gateway.startupFailure());
         return (await fetch(origin + '/readyz', { signal: AbortSignal.timeout(2000) }).catch(() => null))?.ok;
       }, 'gateway-not-ready', 120_000);
       const downloaded = await fetch(new URL(entry, origin), { signal: AbortSignal.timeout(5000) });
