@@ -118,14 +118,10 @@ export async function openFixtures(WebSocketServer, audio) {
                 choices: [{ index: 0, delta, finish_reason: stop }],
                 ...(stop ? { usage } : {}),
               }) +
-              "
-
-",
+              "\n\n",
           );
         }
-        return res.end("data: [DONE]
-
-");
+        return res.end("data: [DONE]\n\n");
       }
       throw new Error("unexpected local provider path: " + path);
     } catch (error) {
@@ -138,11 +134,7 @@ export async function openFixtures(WebSocketServer, audio) {
     const url = new URL(req.url, "http://fixture.invalid");
     const stt = url.pathname === "/listen";
     const reject = (status) =>
-      socket.end("HTTP/1.1 " + status + "
-Connection: close
-Content-Length: 0
-
-");
+      socket.end("HTTP/1.1 " + status + "\nConnection: close\nContent-Length: 0\n\n");
     if (stt) {
       ++facts.sttAttempts;
       if (control.rejectStt) {
