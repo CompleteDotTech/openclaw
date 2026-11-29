@@ -210,11 +210,13 @@ async function runTake(browser, origin, mentionId, root, c, take) {
     await installMic(page);
     const id = "proof-" + randomUUID() + "-take";
     const sessionKey = "agent:main:" + id;
-    await page.goto(origin + "/");
-    await gw.rpc("sessions.create", { agentId: "main", key: sessionKey, label: c.id });
+    // Read the entry asset on the context's first load: the chat route revalidates it (304, no body).
     const assetResponse = page.waitForResponse((r) => new URL(r.url()).pathname.endsWith("/assets/" + asset));
-    await page.goto(origin + "/chat/main/" + id);
+    await page.goto(origin + "/");
     assert.equal(hash(await (await assetResponse).body()), assetHash);
+    // Labels are unique per Gateway; both takes of a case share one Gateway.
+    await gw.rpc("sessions.create", { agentId: "main", key: sessionKey, label: c.id + "-" + take.id });
+    await page.goto(origin + "/chat/main/" + id);
     await until(async () => (await snapshot().catch(() => null))?.editable, "editable composer");
     assert.equal((await snapshot()).value, "");
     const assertEmptyHistory = async () => {
