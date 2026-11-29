@@ -55,12 +55,18 @@
   "definitions": [
     {
       "name": "Proof signature",
-      "triggers": ["support signature", "support signature."],
+      "triggers": [
+        "support signature", "support signature.", "support signature!", "support signature?",
+        "support signature,", "support signature...", "support signature…", "support-signature"
+      ],
       "body": "\u000aThanks, Alex\u000aTicket 00017 — {{name}}\u000a"
     },
     {
       "name": "Proof footer",
-      "triggers": ["ticket footer", "ticket footer."],
+      "triggers": [
+        "ticket footer", "ticket footer.", "ticket footer!", "ticket footer?",
+        "ticket footer,", "ticket footer...", "ticket footer…", "ticket-footer"
+      ],
       "body": "\u000aProof footer — $(literal)\u000a"
     }
   ],
