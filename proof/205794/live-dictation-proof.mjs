@@ -255,10 +255,23 @@ export async function runTake(c, take, { chromium, origin, results, commit, revi
       "Model setup did not clear or the composer stayed disabled", 45_000);
 
     state.step = "prepare-composer";
-    const policy = shell.getByRole("combobox", { name: "Spoken corrections", exact: true });
+    const picker = { name: "Microphone input", exact: true };
+    const menu = page.getByRole("menu", picker);
+    const policy = menu.getByRole("combobox", { name: "Spoken corrections", exact: true });
+    const literal = menu.getByRole("checkbox", { name: "Literal for this recording", exact: true });
+    const openOptions = async () => {
+      await shell.getByRole("button", picker).press("ArrowDown");
+      await policy.waitFor({ state: "visible" }); // The menu loads its controls on open.
+    };
+    const closeOptions = async () => {
+      await page.keyboard.press("Escape");
+      await menu.waitFor({ state: "hidden" });
+    };
+    await openOptions();
     if (e.mode === "explicit") await policy.selectOption("explicit");
     assert.equal(await policy.inputValue(), e.mode, "Unexpected correction policy");
-    if (e.literal) await shell.getByRole("checkbox", { name: "Literal for this recording" }).check();
+    if (e.literal) await literal.check();
+    await closeOptions();
     await draft.fill(seed);
     await draft.press("End");
 
@@ -343,7 +356,11 @@ export async function runTake(c, take, { chromium, origin, results, commit, revi
       await waitUi(async () => !await review.isVisible(), "Review did not close or was unexpected");
       assert.equal(await draft.inputValue(), expectedDraft, "Draft changed after the recording settled");
       if (e.literal) {
-        assert.equal(await shell.getByRole("checkbox", { name: "Literal for this recording" }).isChecked(), false);
+        state.step = "literal-reset";
+        await openOptions();
+        await literal.waitFor({ state: "visible" });
+        assert.equal(await literal.isChecked(), false, "Literal did not reset after recording");
+        await closeOptions();
       }
       // Recovery is graded against nonempty provider output, not the TTS prompt.
       state.status = expectsRecovery || state.intendedWordsMatched ? "PASS" : "INCONCLUSIVE_STT";
