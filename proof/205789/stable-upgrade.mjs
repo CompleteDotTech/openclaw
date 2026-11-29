@@ -246,9 +246,11 @@ async function main(out) {
     chatState = await chat(page);
     await draftIs(chatState.box, DRAFT);
     await frame(page, 'candidate-draft.png');
-    await chatState.shell.getByRole('button', { name: 'Dictation cleanup', exact: true }).click();
+    await chatState.shell.getByRole('button', { name: 'Add attachment', exact: true }).click();
+    await chatState.shell.getByRole('menuitem', { name: 'Dictation cleanup', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Dictation cleanup', exact: true });
-    assert.equal(await dialog.getByLabel('Cleanup mode', { exact: true }).inputValue(), 'off');
+    const modes = dialog.getByRole('radiogroup', { name: 'Cleanup mode', exact: true });
+    assert.equal(await modes.getByRole('radio', { name: 'Off', exact: true }).isChecked(), true);
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
     await draftIs(chatState.box, DRAFT);
