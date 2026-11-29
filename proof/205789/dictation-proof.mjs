@@ -220,7 +220,15 @@ async function runTake(chromium, base, env, out, c, take, sendOnce, { head, befo
 
     const originalDraft = e.initialDraft ?? '';
     const dialog = page.getByRole('dialog', { name: 'Dictation cleanup', exact: true });
-    const mode = dialog.getByLabel('Cleanup mode', { exact: true }), review = button(root, 'Review dictation');
+    const modes = dialog.getByRole('radiogroup', { name: 'Cleanup mode', exact: true });
+    const off = modes.getByRole('radio', { name: 'Off', exact: true });
+    const conservative = modes.getByRole('radio', { name: 'Conservative — English (unavailable)', exact: true });
+    const review = button(root, 'Review dictation');
+    const openPolicy = async () => {
+      await button(root, 'Add attachment').click();
+      await root.getByRole('menuitem', { name: 'Dictation cleanup', exact: true }).click();
+      await dialog.waitFor();
+    };
     const closeDialog = async () => {
       await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'hidden' });
@@ -229,16 +237,16 @@ async function runTake(chromium, base, env, out, c, take, sendOnce, { head, befo
     if (before) {
       check(await button(root, 'Dictation cleanup').count() === 0, 'Baseline already has cleanup');
     } else {
-      await button(root, 'Dictation cleanup').click();
-      check(await mode.inputValue() === 'off', 'Fresh browser did not default to Off');
-      if (e.mode === 'conservative') await mode.selectOption('conservative');
+      await openPolicy();
+      check(await off.isChecked(), 'Fresh browser did not default to Off');
+      if (e.mode === 'conservative') await conservative.check();
       await closeDialog();
       if (e.action === 'edit-and-copy') {
         await page.reload();
         await connected();
         await ready();
-        await button(root, 'Dictation cleanup').click();
-        check(await mode.inputValue() === 'conservative', 'Preference did not survive same-build reload');
+        await openPolicy();
+        check(await conservative.isChecked(), 'Preference did not survive same-build reload');
         await closeDialog();
       }
     }
