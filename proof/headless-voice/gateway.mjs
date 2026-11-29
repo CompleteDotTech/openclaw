@@ -267,9 +267,7 @@ export async function openGateway(root, fixture, scratch, { pr, voice } = {}) {
   } catch (error) {
     await cleanup();
     throw new Error(
-      error.message + (gateway ? "
-Gateway log:
-" + gateway.log.slice(-6000) : ""),
+      error.message + (gateway ? "\nGateway log:\n" + gateway.log.slice(-6000) : ""),
       { cause: error },
     );
   }
