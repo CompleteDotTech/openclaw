@@ -1,0 +1,23 @@
+{
+  "leadingSilenceMs": 700,
+  "tts": {
+    "model": "gpt-4o-mini-tts",
+    "voice": "alloy",
+    "instructions": "Read the sentence verbatim in conversational US English. Pronounce Veylora as vay-LOR-uh. Do not spell it out or add words."
+  },
+  "cases": [
+    {
+      "id": "shared-catalog",
+      "segments": [
+        {
+          "text": "Please archive the notes for Veylora before lunch.",
+          "pauseAfterMs": 1800
+        }
+      ],
+      "expected": {
+        "words": "Please archive the notes for Veylora before lunch",
+        "sends": 0
+      }
+    }
+  ]
+}
