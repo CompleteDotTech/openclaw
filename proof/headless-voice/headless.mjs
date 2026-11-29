@@ -153,9 +153,7 @@ async function withGateway(action, options = {}) {
       carrier: facts.twilio.map(({ kind }) => kind),
       errors: facts.errors,
     };
-    if (gateway) proof.gatewayLogTail = redact(gateway.log()).split("
-").slice(-36).join("
-");
+    if (gateway) proof.gatewayLogTail = redact(gateway.log()).split("\n").slice(-36).join("\n");
     throw error;
   } finally {
     for (const ws of sockets) ws.terminate();
@@ -552,6 +550,5 @@ try {
   if (proof.gatewayLogTail) console.error(proof.gatewayLogTail);
   process.exitCode = 1;
 } finally {
-  await writeFile(join(results, "headless-" + pr + ".json"), JSON.stringify(proof, null, 2) + "
-");
+  await writeFile(join(results, "headless-" + pr + ".json"), JSON.stringify(proof, null, 2) + "\n");
 }
