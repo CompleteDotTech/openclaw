@@ -286,16 +286,20 @@ async function runTake({ chromium, env, origin, fixture, take, clip, scenario, o
     }, 30000, 'Composer or OpenAI file transcription (' + stt + ') was not ready', undefined, true);
 
     state.step = 'enable Developer mode and seed draft';
-    const disclosure = shell.locator('summary');
+    const toggleSettings = async () => {
+      const plus = button('Add attachment', composer);
+      await requireVisible(plus, 'Composer plus menu missing');
+      await plus.click();
+      await page.getByRole('menuitemcheckbox', { name: 'Dictation syntax', exact: true }).click();
+    };
     const enabled = shell.getByLabel('Enable exact syntax review');
-    await requireVisible(disclosure, 'Dictation syntax settings missing');
-    await disclosure.click();
+    await toggleSettings();
     await requireEnabled(enabled, 'Exact syntax review setting unavailable');
     await enabled.check();
     await shell.getByLabel('Dictation mode').selectOption('developer');
     await shell.getByLabel('Spoken command language').selectOption('en-US');
     await shell.getByLabel('Syntax profile').selectOption(profileId);
-    await shell.locator('summary').click();
+    await toggleSettings();
     await input.click();
     await page.keyboard.type(draft);
     await input.press('End');
