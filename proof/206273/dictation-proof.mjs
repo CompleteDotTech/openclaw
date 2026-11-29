@@ -23,7 +23,7 @@ assert.equal((await readFile("/proc/swaps", "utf8")).trim().split("\x0a").length
 const here = fileURLToPath(new URL(".", import.meta.url));
 const repo = resolve(process.argv[2]);
 const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: repo, encoding: "utf8" }).trim();
-assert.equal(head, "fd4702826c993ceec8b852cb57e33c1b482ab5af", "Unexpected proof checkout");
+assert.equal(head, "31298f08dca5e7dde734fb79d4b3c03708f515e9", "Unexpected proof checkout");
 const { cases, takes, definitions, applyDraft } = JSON.parse(await readFile(join(here, "scenario.json"), "utf8"));
 const require = createRequire(join(repo, "ui/package.json"));
 const { createServer: vite } = await import(pathToFileURL(require.resolve("vite")).href);
