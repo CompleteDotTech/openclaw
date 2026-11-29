@@ -256,6 +256,17 @@ async function runTake(chromium, base, env, out, c, take, sendOnce, { head, befo
     const mic = button(root, e.surface === 'new' ? 'Dictate' : 'Start voice input');
     const create = () => wire.requests.find((r) => r.method === 'talk.session.create' && r.mode === 'transcription');
     if (e.surface === 'chat') {
+      s.step = 'wait-for-chat-dictation';
+      await mic.hover();
+      await button(root, 'Microphone input').click();
+      const picker = root.getByRole('menu', { name: 'Microphone input', exact: true });
+      // A loaded picker omits the dictation capability row only when dictation is ready.
+      await picker.filter({ hasNot: page.locator('[data-chat-talk-capability="dictation"]') })
+        .getByRole('menuitemcheckbox', { name: 'Hold to dictate', exact: true, checked: true })
+        .waitFor();
+      await page.keyboard.press('Escape');
+      await picker.waitFor({ state: 'hidden' });
+      s.step = 'capture-wav';
       await mic.hover();
       await page.mouse.down();
       try { await until(create, 'Chat hold did not start dictation'); } finally { await page.mouse.up(); }
@@ -330,7 +341,7 @@ async function runTake(chromium, base, env, out, c, take, sendOnce, { head, befo
       } else {
         s.step = 'assert-use-original';
         const focused = () => use.evaluate((el) => el.matches(':focus'));
-        await mode.focus();
+        await conservative.focus();
         for (let i = 0; i < 14 && !(await focused()); i++) await page.keyboard.press('Tab');
         check(await focused() && await use.isEnabled(), 'Final Use original was not keyboard reachable');
         await page.keyboard.press('Enter');
