@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const expectedHead = '1a1060d376d44835a4b49d765c4ae096e847c58a';
+const expectedHead = 'ab08f2a5e53a146ad694de84435932b5eea5afbc';
 const expectedBefore = 'c7ea9f418610b2d5d336d0df191c8e4660202efb';
 const apiKey = process.env.OPENAI_API_KEY?.trim();
 delete process.env.OPENAI_API_KEY;
