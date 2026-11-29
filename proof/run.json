@@ -3,7 +3,7 @@
   "runs": [
     {
       "pr": 206088,
-      "sha": "3612327bddac20b79c543d390acffade2e24e849",
+      "sha": "5ccbe870b1582273f9a6129a37013e2a63de9e8d",
       "dir": "proof/206088",
       "script": "dictation-proof.mjs",
       "tests": [
@@ -52,7 +52,7 @@
         {
           "name": "manifest",
           "repo": "CompleteDotTech/openclaw",
-          "sha": "3612327bddac20b79c543d390acffade2e24e849",
+          "sha": "5ccbe870b1582273f9a6129a37013e2a63de9e8d",
           "build": false
         }
       ],
