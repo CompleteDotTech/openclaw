@@ -1,5 +1,5 @@
 {
-  "note": "#205792 offline proof re-pinned to 9067cee; #205875 native receipt proof on 42d18e8; #206273 rerun on fd47028 (Nov 27).",
+  "note": "#206273 rerun on fd47028 with the harness pin fixed (Nov 29).",
   "runs": [
     {
       "pr": 206088,
