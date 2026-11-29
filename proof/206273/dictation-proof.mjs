@@ -46,6 +46,23 @@ const submit = new Set(["chat.send", "chat.steer", "chat.steerNow", "sessions.se
 class AlertError extends Error {}
 class TranscriptMismatch extends Error {}
 
+const isProviderFinal = (e) => e.kind === "talk.event" && e.type === "transcript" &&
+  e.final === true && typeof e.text === "string";
+
+function qualifyFinal(raw, triggers) {
+  const fold = (s) => s.normalize("NFC").trim().replace(/\s+/gu, " ").toLocaleLowerCase("en-US");
+  const words = (s) => fold(s.replace(/\p{P}+/gu, " "));
+  const heard = words(raw);
+  if (!triggers.some((t) => words("insert snippet " + t) === heard)) {
+    throw new TranscriptMismatch("ASR final had different words or word boundaries");
+  }
+  // A feature-off take only proves anything if this raw command would match when enabled.
+  const alias = fold(/^insert\s+snippet\s+([^\r\n]+)$/iu.exec(raw.trim())?.[1] ?? "");
+  if (!triggers.some((t) => fold(t) === alias)) {
+    throw new TranscriptMismatch("ASR words matched, but the punctuation or syntax is not a saved invocation");
+  }
+}
+
 async function until(fn, label, ms = 15000) {
   for (const end = Date.now() + ms; Date.now() < end;) {
     const result = await fn();
@@ -298,8 +315,8 @@ async function runTake(browser, origin, mentionId, root, c, take) {
       await until(() => events().some((e) => e.type === "close" || e.type === "error"), "Gateway terminal event", 45000);
       assert.ok(events().some((e) => e.type === "close" && e.reason === "completed"));
       assert.ok(!events().some((e) => e.type === "error"));
-      const raw = events().filter((e) => e.type === "transcript" && e.final && typeof e.text === "string").map((e) => e.text.trim()).filter(Boolean).join(" ");
-      if (!def.triggers.some((t) => raw.toLowerCase() === "insert snippet " + t)) throw new TranscriptMismatch("ASR final did not match a saved alias");
+      const raw = events().filter(isProviderFinal).map((e) => e.text.trim()).filter(Boolean).join(" ");
+      qualifyFinal(raw, def.triggers);
       return raw;
     }
 
@@ -383,6 +400,7 @@ async function runTake(browser, origin, mentionId, root, c, take) {
     await save(join(dir, "take.json"), { head, case: c.id, take: take.id, phase, status, error, asset, assetHash,
       timing: c.mode === "ordered" ? "A close request delayed; no Gateway event modified" : "unaltered",
       offReads, offReadContract: c.mode === "off" ? "decision pending" : undefined,
+      rawFinals: trace.filter(isProviderFinal).map(({ slot, text }) => ({ slot, text })),
       before, after, finalDraft, visibleAlerts: [...seenAlerts], notes, gatewayEvents: trace });
     await context.close();
   }
