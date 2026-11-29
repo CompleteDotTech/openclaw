@@ -491,10 +491,18 @@ async function runTake(c, take, h) {
       const convert = page.locator(COMPOSER).getByRole("button", { name: CONVERT, exact: true });
       const send = page.locator(SEND_BUTTON);
       const refusal = page.locator(VISUAL_SURFACE).getByText(REFUSAL, { exact: true });
-      stage = "capture confirmed unsent reference";
-      await convert.waitFor();
+      stage = "verify confirmed draft binding metadata";
       await until(async () => await bindingCount() === 1, "one binding stored in the editor");
-      await capture("bound-draft", chip, expected);
+      stage = "verify selected file in the visible rich editor";
+      const inlineChip = page.locator(COMPOSER + " .chat-composer-editor .cm-content").locator(CHIP);
+      await inlineChip.waitFor();
+      check(await inlineChip.innerText() === `@${c.file}` &&
+        await inlineChip.getAttribute("title") === `fixture-workspace: ${c.file}` && blockedSends.length === 0,
+        "Expected the selected workspace reference in the unsent editor.");
+      stage = "wait for Convert on the confirmed draft";
+      await convert.waitFor();
+      stage = "capture confirmed unsent reference";
+      await capture("bound-draft", inlineChip, expected);
 
       stage = "verify product refuses Send before interception";
       check(!(await refusal.isVisible()) && blockedSends.length === 0, "Send proof did not start cleanly.");
