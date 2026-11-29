@@ -3,7 +3,7 @@
   "runs": [
     {
       "pr": 206088,
-      "sha": "8de5e63b737cf9cb35afd46d333e6cecd883afe6",
+      "sha": "3612327bddac20b79c543d390acffade2e24e849",
       "dir": "proof/206088",
       "script": "dictation-proof.mjs",
       "tests": [
@@ -17,7 +17,9 @@
         "ui/src/pages/chat/chat-composer-actions.test.ts",
         "ui/src/pages/chat/outbox-identity.test.ts",
         "ui/src/pages/chat/outbox-blob-recovery.test.ts",
-        "ui/src/pages/chat/outbox-legacy-account.test.ts"
+        "ui/src/pages/chat/outbox-legacy-account.test.ts",
+        "ui/src/pages/chat/chat-outbox-recovery.test.ts",
+        "ui/src/pages/chat/chat-outbox-recovery-owner.test.ts"
       ],
       "checks": [
         "ui:validators:check",
@@ -50,7 +52,7 @@
         {
           "name": "manifest",
           "repo": "CompleteDotTech/openclaw",
-          "sha": "8de5e63b737cf9cb35afd46d333e6cecd883afe6",
+          "sha": "3612327bddac20b79c543d390acffade2e24e849",
           "build": false
         }
       ],
