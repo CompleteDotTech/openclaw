@@ -576,9 +576,9 @@ async function main() {
   const checkout = fs.realpathSync(process.argv[2]);
   const git = (...args) => execFileSync('git', args, { cwd: checkout, encoding: 'utf8', stdio: ['ignore','pipe','ignore'] }).trim();
   const head = git('rev-parse', 'HEAD'), tree = git('rev-parse', 'HEAD^{tree}');
-  const expectedHead = '0ccb073669f81dccb2c5b0d9b577d08b8171bfab';
+  const expectedHead = 'c328a64b24504d626ce321bc57fe03807153c6b4';
   if (process.env.PROOF_EXPECTED_HEAD) assert.equal(process.env.PROOF_EXPECTED_HEAD, expectedHead);
-  assert.equal(tree, '46986ece5b94cfcfad805a8648ebc4ae96fc13e6', 'wrong #205788 source tree');
+  assert.equal(tree, 'f90c0683f133f297f006c4b21e6d43aab9216c2d', 'wrong #205788 source tree');
   assert.equal(head, expectedHead, 'build the pinned PR head, not the harness branch or merge ref');
   assert.equal(git('status', '--porcelain', '--untracked-files=no'), '', 'tracked checkout is dirty');
   const built = path.join(checkout, 'dist/control-ui');
