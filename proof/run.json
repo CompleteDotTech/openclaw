@@ -90,13 +90,13 @@
     },
     {
       "pr": 205788,
-      "sha": "a58e59097da0089adf1a59ba6c86002a2f407bc5",
+      "sha": "0ccb073669f81dccb2c5b0d9b577d08b8171bfab",
       "dir": "proof/205788",
       "script": "dictation-proof.cjs"
     },
     {
       "pr": 205794,
-      "sha": "0d0e90243cfa934de64fc19766d26faf5a41314b",
+      "sha": "743dd60ca7c30a2008cee7a1d57201585178f9b3",
       "dir": "proof/205794",
       "script": "live-dictation-proof.mjs",
       "checks": [
@@ -152,13 +152,13 @@
     },
     {
       "pr": 205892,
-      "sha": "878550be341eebac52bebec21bf76d83d118d915",
+      "sha": "ab47497e388a917fc1f8814879bd10c4ed40a1fa",
       "dir": "proof/205892",
       "script": "proof.mjs"
     },
     {
       "pr": 205973,
-      "sha": "1a1060d376d44835a4b49d765c4ae096e847c58a",
+      "sha": "ab08f2a5e53a146ad694de84435932b5eea5afbc",
       "dir": "proof/205973",
       "script": "dictation-proof.mjs",
       "checkouts": [
@@ -203,7 +203,7 @@
     },
     {
       "pr": 205820,
-      "sha": "ab64087ebe3ce3155b57247dfb0f1007d8003264",
+      "sha": "d4d2c269760b78c945ca35d35d42ae6690131e9a",
       "dir": "proof/205820",
       "tests": [
         "src/realtime-transcription/vocabulary-terms.test.ts",
@@ -224,7 +224,7 @@
     },
     {
       "pr": 205791,
-      "sha": "866b6bccabc4c565b33f6d5a579efb6ec3bd59ab",
+      "sha": "473945834326cec0d52e42fa58b57d0f96927f6c",
       "dir": "proof/205791",
       "script": "proof.mjs",
       "tests": [
