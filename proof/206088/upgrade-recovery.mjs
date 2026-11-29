@@ -280,7 +280,7 @@ async function run(pr, stable, scratch) {
       const env = { ...local, OPENCLAW_STATE_DIR: state, OPENCLAW_CONFIG_PATH: config };
       await writeFile(config, JSON.stringify({
         gateway: { mode: 'local', bind: 'loopback', port, auth: { mode: 'none' }, controlUi: { enabled: true } },
-        agents: { defaults: { workspace, heartbeat: { every: '0m' }, model: { primary: 'ollama/storage-proof' } } },
+        agents: { defaults: { workspace, model: { primary: 'ollama/storage-proof' } } },
         models: { providers: { ollama: { api: 'ollama', baseUrl: 'http://127.0.0.1:' + model.address().port,
           models: [{ id: 'storage-proof', name: 'Storage proof', input: ['text'], contextWindow: 8192, maxTokens: 1024 }],
         } } }, plugins: { entries: { ollama: { enabled: true } } },
