@@ -3,15 +3,64 @@
   "runs": [
     {
       "pr": 206088,
-      "sha": "9a2c35ac37d6ac67cf93c5ea607415c8ada3f7ee",
+      "sha": "8de5e63b737cf9cb35afd46d333e6cecd883afe6",
       "dir": "proof/206088",
-      "tests": [],
-      "checks": [],
-      "checkouts": [],
-      "offline": [
-        "boot-manifest-export.mjs"
+      "script": "dictation-proof.mjs",
+      "tests": [
+        "ui/src/pages/chat/composer-file-reference-provider.integration.test.ts",
+        "ui/src/pages/chat/chat-composer-file-references.test.ts",
+        "ui/src/pages/chat/chat-send-file-references.test.ts",
+        "ui/src/lib/chat/human-mentions.test.ts",
+        "ui/src/pages/chat/composer-file-reference-destination.test.ts",
+        "ui/src/pages/chat/composer-file-reference-persistence.test.ts",
+        "ui/src/pages/chat/composer-dictation-finality.test.ts",
+        "ui/src/pages/chat/chat-composer-actions.test.ts",
+        "ui/src/pages/chat/outbox-identity.test.ts",
+        "ui/src/pages/chat/outbox-blob-recovery.test.ts",
+        "ui/src/pages/chat/outbox-legacy-account.test.ts"
       ],
-      "live": false
+      "checks": [
+        "ui:validators:check",
+        "tsgo:ui",
+        [
+          "ui:check-performance:base",
+          "20b3afeccc4964fbd8a4a5bbe15fd8069ba4f6a5"
+        ],
+        "ui:build"
+      ],
+      "checkouts": [
+        {
+          "name": "main",
+          "repo": "openclaw/openclaw",
+          "sha": "fbba71f65223e59068ebdb18293e8b1e9884074f",
+          "build": true
+        },
+        {
+          "name": "parser-base",
+          "repo": "CompleteDotTech/openclaw",
+          "sha": "b92136b4e18178281804b91b8ca060db1ade2907",
+          "build": false
+        },
+        {
+          "name": "budget-base",
+          "repo": "openclaw/openclaw",
+          "sha": "20b3afeccc4964fbd8a4a5bbe15fd8069ba4f6a5",
+          "build": false
+        },
+        {
+          "name": "manifest",
+          "repo": "CompleteDotTech/openclaw",
+          "sha": "8de5e63b737cf9cb35afd46d333e6cecd883afe6",
+          "build": false
+        }
+      ],
+      "stable": "2026.11.10",
+      "offline": [
+        "upgrade-recovery.mjs",
+        "parser-red-green.mjs",
+        "boot-manifest.mjs"
+      ],
+      "live": true
     },
     {
       "pr": 205789,
