@@ -1,7 +1,7 @@
 import { spawn, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -340,8 +340,10 @@ async function run(pr, stable, scratch) {
     };
     const closeBrowser = async () => { await browser.close(); browser = undefined; };
     const go = async (page, name) => {
-      const response = await page.goto(origin + '/chat/main/' + KEYS[name], { waitUntil: 'domcontentloaded' });
+      const entry = origin + '/chat?session=' + encodeURIComponent('agent:main:' + KEYS[name]);
+      const response = await page.goto(entry, { waitUntil: 'domcontentloaded' });
       check(response?.ok(), 'chat-page-http');
+      await page.waitForURL(origin + '/chat/main/' + KEYS[name], { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => window.openclawControlUi?.snapshot().gatewayPhase === 'connected');
       const composer = page.locator(COMPOSER);
       await composer.waitFor({ state: 'attached' });
@@ -377,6 +379,19 @@ async function run(pr, stable, scratch) {
     await queueComposer.fill(QUEUE);
     await pick(page, 'queue');
     await page.locator('.chat-attachment-thumb:visible').waitFor();
+    // The real shutdown below takes the static asset server down too. Warm only the stable queue view.
+    const queueAssets = (await readdir(join(stableBuild, 'dist/control-ui/assets')))
+      .filter((name) => /^chat-composer-queue-[\w-]+\.(?:js|css)$/.test(name));
+    check(['js', 'css'].every((ext) => queueAssets.filter((name) => name.endsWith('.' + ext)).length === 1),
+      'stable-queue-assets');
+    await page.evaluate((names) => Promise.all(names.map((name) => new Promise((done, fail) => {
+      const link = document.createElement('link');
+      link.rel = name.endsWith('.js') ? 'modulepreload' : 'stylesheet';
+      link.href = '/assets/' + name;
+      link.onload = () => done();
+      link.onerror = () => fail(new Error('stable-queue-asset-load'));
+      document.head.append(link);
+    }))), queueAssets);
     await stop();
     await page.waitForFunction(() => window.openclawControlUi?.snapshot().gatewayPhase === 'reconnecting');
     await page.getByRole('button', { name: 'Send message', exact: true }).click();
