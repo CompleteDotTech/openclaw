@@ -576,7 +576,7 @@ async function main() {
   const checkout = fs.realpathSync(process.argv[2]);
   const git = (...args) => execFileSync('git', args, { cwd: checkout, encoding: 'utf8', stdio: ['ignore','pipe','ignore'] }).trim();
   const head = git('rev-parse', 'HEAD'), tree = git('rev-parse', 'HEAD^{tree}');
-  const expectedHead = 'a58e59097da0089adf1a59ba6c86002a2f407bc5';
+  const expectedHead = '0ccb073669f81dccb2c5b0d9b577d08b8171bfab';
   if (process.env.PROOF_EXPECTED_HEAD) assert.equal(process.env.PROOF_EXPECTED_HEAD, expectedHead);
   assert.equal(tree, '46986ece5b94cfcfad805a8648ebc4ae96fc13e6', 'wrong #205788 source tree');
   assert.equal(head, expectedHead, 'build the pinned PR head, not the harness branch or merge ref');
