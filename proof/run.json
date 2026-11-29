@@ -271,7 +271,7 @@
     },
     {
       "pr": 206273,
-      "sha": "fd4702826c993ceec8b852cb57e33c1b482ab5af",
+      "sha": "31298f08dca5e7dde734fb79d4b3c03708f515e9",
       "dir": "proof/206273",
       "script": "dictation-proof.mjs",
       "tests": [
