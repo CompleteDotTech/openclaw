@@ -330,7 +330,7 @@ jobs:
         # Prints what the proof bundle holds in a form anyone can read in this log:
         # key fields of each JSON result, transcripts, and the tail of each lane log.
         shopt -s nullglob globstar
-        keys='^(id|case|take|variant|status|step|error|errorName|failure|failedAt|reason|detail|message|expectedWords|proposed|finalDraft|transcript|writes|checks|candidate|stable|routing|refinementStatus)$'
+        keys='^(id|case|take|variant|status|step|error|errorName|failure|failedAt|reason|detail|message|expectedWords|proposed|finalDraft|transcript|writes|checks|candidate|stable|routing|refinementStatus|rawFinals)$'
         budget=262144
         for f in harness/"$DIR"/results/**/*.json harness/"$DIR"/results/**/*.txt harness/"$DIR"/results/**/*.log; do
           (( budget > 0 )) || { echo "(stopped: 256 KiB of details printed)"; break; }
