@@ -1,0 +1,59 @@
+{
+ "outputs": {
+  "banner.png": {
+   "bytes": 52237,
+   "chips": [
+    {
+     "box": [
+      520,
+      243.0,
+      99.5,
+      38
+     ],
+     "kind": "key",
+     "source": "cli",
+     "text": "Node.js"
+    },
+    {
+     "box": [
+      631.5,
+      243.0,
+      96.1,
+      38
+     ],
+     "kind": "attr",
+     "source": "cli",
+     "text": "Docker"
+    },
+    {
+     "box": [
+      739.6,
+      243.0,
+      122.8,
+      38
+     ],
+     "kind": "attr",
+     "source": "cli",
+     "text": "Runbooks"
+    }
+   ],
+   "fingerprint": "6464717015a9f07316329de4b20a91957a828755cbc621ffcbfe3c9c5f64e571",
+   "icon_source": "cli",
+   "px": [
+    1280,
+    360
+   ],
+   "repository_id": 1472730297,
+   "scale": 1,
+   "sha256": "280e1bccd7b0dcb2c63337d89d87158e090546bbf2322751a77ea9c6feb28164",
+   "staged_description": {
+    "live_description_sha256": "987ee166551526778c06d30552784dbd0b81eb092a6ddf6ec4a754275380bbde",
+    "sha256": "893031cea2089274d6013d725ce6d048c71e11e23d99d3c0acc85641ba2dc5cf",
+    "text": "Fork of openclaw/openclaw."
+   }
+  }
+ },
+ "schema": 1,
+ "skill_version": "1.0.0",
+ "standard": "ct-std-v1"
+}
