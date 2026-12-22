@@ -145,7 +145,8 @@ Requests route to `/agents/{agent-name}/{instance-name}`:
 
 Client: `useAgent({ agent: "Counter", name: "user-123" })`
 
-Custom routing: use `getAgentByName(env.MyAgent, "instance-id")` then `agent.fetch(request)`.
+Custom routing: use `getAgentByName(env.MyAgent, "instance-id")` then
+`agent.fetch(request)`.
 
 ## Core APIs
 
